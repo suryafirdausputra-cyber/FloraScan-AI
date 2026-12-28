@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "FloraScan AI · Streamlit",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": [
+        "run",
+        "app.py",
+        "--server.address",
+        "127.0.0.1",
+        "--server.headless",
+        "false",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
