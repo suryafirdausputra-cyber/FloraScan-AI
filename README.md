@@ -12,6 +12,21 @@ Kemiripan bentuk kelopak dan warna membuat beberapa bunga sulit dibedakan dari s
 
 FloraScan membantu pengguna mengenali satu bunga dari foto. Aplikasi menampilkan prediksi kedua model, tiga skor tertinggi, rincian tujuh kelas, serta hasil evaluasi. Objek di luar tujuh jenis bunga akan tetap mendapat label. Skor softmax tidak menjamin bahwa sebuah foto benar-benar memuat bunga.
 
+## Panduan enam poin penilaian
+
+Untuk menelusuri kode di VS Code, tekan **Ctrl+Shift+F** lalu cari `Poin 1`, `Poin 2`, dan seterusnya. Di GitHub, buka tautan pada tabel. Nomor bagian notebook mengacu pada judul di dalam notebook.
+
+| Poin dan bobot | Lokasi bukti | Apa yang diperlihatkan |
+|---|---|---|
+| 1. Pemilihan dataset dan permasalahan (10) | [Masalah dan tujuan](#masalah-dan-tujuan), [sumber dan distribusi](#data-dan-pencegahan-kebocoran), [audit data](audit.py#L8-L32) | Mengapa jenis bunga dapat tertukar, dari mana foto diperoleh, dan bagaimana 44 salinan identik ditemukan. |
+| 2. Kesesuaian proyek (10) | [Notebook bagian 1–3](notebooks/FloraScan.ipynb), [tabel data](app.py#L171-L185), [metode](#metode) | 11.487 gambar unik dan 7 kelas melampaui syarat 5.000 gambar dan 3 kelas. CNN dan MobileNetV2 memakai pembagian data yang sama. |
+| 3. Program berjalan tanpa kesalahan (10) | [Empat tes](tests/test_flora.py#L10-L79), [validasi gambar](flowers.py#L28-L37), [demo](https://suryafirdausputra-cyber.github.io/FloraScan-AI/) | Jalankan `pdm run test`. Di tab **Identifikasi**, pilih foto lalu ganti model. Tes unggahan juga memeriksa respons terhadap file rusak. |
+| 4. Implementasi dan analisis model (10) | [Notebook bagian 3–4](notebooks/FloraScan.ipynb), [inferensi lokal](flowers.py#L39-L66), [metrik](artifacts/metrics.json) | Cari `FlowerNet` untuk arsitektur, `fit` untuk pelatihan, dan `evaluate` untuk pengukuran akurasi serta F1 makro. |
+| 5. Penjelasan hasil analisis (20) | [Hasil dan analisis](#hasil-dan-analisis), [grafik dan matriks](artifacts/evaluasi.png), [logika analisis](app.py#L141-L168) | Tunjukkan mengapa bobot dipilih dari validasi dan jelaskan selisih 61 kesalahan pada data uji. Baca baris daisy sebagai contoh. |
+| 6. Deployment, fungsi, dan kreativitas web (10) | [Demo publik](https://suryafirdausputra-cyber.github.io/FloraScan-AI/), [tampilan dan perbandingan](index.html#L137-L169), [pemrosesan di browser](index.html#L170-L261), [Streamlit](app.py#L71-L138) | Tunjukkan tiga tab, pratinjau foto, tiga prediksi teratas, rincian skor kedua model, serta grafik. GitHub Pages menjalankan ONNX di browser tanpa bergantung pada server laptop. |
+
+**Cara membedakan hasil uji dan hasil satu foto.** Skor saat memilih foto menunjukkan preferensi model untuk foto itu. Akurasi 99,48% dihitung dari 1.148 prediksi benar pada 1.154 gambar uji. Untuk melihat bukti eksperimen, buka tab **Evaluasi model**.
+
 ## Menjalankan aplikasi dari VS Code
 
 Buka folder `FloraScan-AI` dan tekan **F5** untuk menjalankan Streamlit dengan konfigurasi Python yang disediakan. Alternatif dari terminal PowerShell di folder ini dengan lingkungan yang sudah dibuat

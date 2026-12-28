@@ -7,6 +7,7 @@
 <title>FloraScan AI · Identifikasi bunga</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🌼%3C/text%3E%3C/svg%3E">
 <style>
+/* Poin 6 · Warna, tipografi, dan lebar halaman untuk demo GitHub Pages. */
 *{box-sizing:border-box}body{margin:0;background:#fbfaf5;color:#153d31;font:16px/1.55 system-ui,sans-serif}main{max-width:1110px;padding:0 30px 28px;margin:auto}
 header,footer,.flex,.line,.brand,nav,.choice,.hint{display:flex;align-items:center;gap:12px}header,footer,.line{justify-content:space-between}
 header{height:82px}.brand{font-size:21px;font-weight:720;letter-spacing:-.7px}.brand svg{width:33px}
@@ -18,6 +19,7 @@ h1,h2,h3,p{margin:0}h1,h3{font:normal clamp(39px,5vw,63px)/1.12 Georgia,serif;le
 button:focus-visible,.btn:focus-within,a:focus-visible{outline:3px solid #c16f24;outline-offset:4px}
 nav{gap:28px;border-bottom:1px solid #d6ddd3;margin-bottom:27px}nav button{padding:22px 0 15px;font-size:15px;color:#5b6c62;border-bottom:3px solid transparent}
 nav button[aria-pressed=true]{color:#10513d;border-color:#23644c}
+/* Dua kolom memisahkan foto yang dipilih dari hasil prediksi. */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}.panel{border:1px solid #dbe2d8;border-radius:20px;background:#fffefa;padding:26px;min-width:0}
 h2{font-size:21px;font-weight:650;letter-spacing:-.5px}.note,footer{font-size:13px;color:#526b60}.note{margin-top:12px}
 .drop{border:1.5px dashed #99ad96;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-height:275px;margin-top:19px;background:#f1f5eb;padding:20px}
@@ -36,6 +38,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;font-size:14px}
 th{font-weight:600;background:#f1f5ed}.plot{width:100%;display:block;margin-top:18px;border-radius:14px}.prose p{margin:12px 0;max-width:86ch}
 footer{border-top:1px solid #dce2d8;margin-top:30px;padding-top:17px;flex-wrap:wrap}.line strong{font-weight:620}
 [hidden]{display:none!important}
+/* Pada layar kecil, pindahkan hasil ke bawah foto agar teks tetap terbaca. */
 @media(max-width:780px){main{padding:0 17px 20px}.grid{grid-template-columns:1fr;gap:18px}.hero{padding:28px 24px}.hero svg{right:-9%;width:44%}.hero .copy{width:76%}.hero p{font-size:14px}.hero h1{font-size:39px}.panel{padding:19px}nav{gap:20px;margin-bottom:20px}nav button{font-size:14px}header{height:68px}.drop{min-height:235px}h2{font-size:19px}.brand{font-size:19px}}
 @media(max-width:440px){.hero .copy{width:100%}.hero svg{opacity:.28;width:55%;right:-22%;top:-20%}.hero p{max-width:83%}nav{gap:15px}nav button{font-size:13px}.hero h1{font-size:36px}.hero .eyebrow{font-size:10px}.panel{padding:16px}.brand{gap:6px}header a{font-size:13px}}
 </style>
@@ -46,6 +49,7 @@ footer{border-top:1px solid #dce2d8;margin-top:30px;padding-top:17px;flex-wrap:w
 <div class="brand"><svg viewBox="-26 -26 52 52" aria-hidden="true"><g id="logo" fill="#246345"></g><circle r="7" fill="#f3bc4c"/></svg>FloraScan AI</div>
 <a href="https://github.com/suryafirdausputra-cyber/FloraScan-AI" target="_blank" rel="noopener">Lihat GitHub ↗</a>
 </header>
+<!-- Ilustrasi bunga menggunakan SVG. JavaScript menyusun kelopaknya saat halaman dibuka. -->
 <div class="hero">
 <div class="copy"><div class="eyebrow">7 jenis bunga &nbsp; · &nbsp; 2 model</div><h1>Bunga apa ini?</h1>
 <p>Pilih satu foto bunga untuk membandingkan hasil identifikasi CNN dan MobileNetV2.</p></div>
@@ -56,7 +60,9 @@ footer{border-top:1px solid #dce2d8;margin-top:30px;padding-top:17px;flex-wrap:w
 <g transform="translate(283 66) rotate(9)"><g id="ivory" fill="#fff3d7"></g><circle r="43" fill="#efb440"/><circle r="29" fill="#e49031"/><g id="pollen" fill="#ffcf56"></g></g>
 <g transform="translate(121 137) scale(.55)"><g id="peach" fill="#f6b399"></g><circle r="40" fill="#98452d"/><circle r="25" fill="#ffc34d"/></g>
 </svg></div>
+<!-- Nama data-view pada tombol harus sama dengan id bagian yang ingin ditampilkan. -->
 <nav aria-label="Bagian aplikasi"><button aria-pressed="true" data-view="scan">Identifikasi</button><button aria-pressed="false" data-view="evaluation">Evaluasi model</button><button aria-pressed="false" data-view="data">Tentang data</button></nav>
+<!-- Poin 3 dan 6 · Pengguna dapat memilih file atau menyeret foto ke area ini. -->
 <section id="scan" class="grid">
 <div class="panel"><h2>Pilih foto</h2>
 <div id="drop" class="drop">
@@ -72,10 +78,12 @@ footer{border-top:1px solid #dce2d8;margin-top:30px;padding-top:17px;flex-wrap:w
 <div id="idle"><p>Hasil kedua model akan muncul setelah kamu memilih foto.</p>
 <div class="eyebrow">Bunga yang dikenali</div><div id="classes"></div>
 <div class="guide">Gunakan foto satu bunga yang terlihat jelas. Usahakan kelopaknya memenuhi bagian tengah foto.</div></div>
+<!-- Tampilkan prediksi utama, tiga skor tertinggi, lalu perbandingan ketujuh kelas. -->
 <div id="result" hidden aria-live="polite"><div class="line"><h3 id="flower"></h3><strong id="score"></strong></div>
 <div id="bars"></div><div id="other"></div>
 <details><summary>Semua skor kelas</summary><div class="tablebox" id="scores"></div></details></div>
 <p class="note">Model selalu memilih satu dari tujuh kelas, termasuk saat foto berisi objek lain. Skor tinggi belum menjamin prediksi benar.</p></div></section>
+<!-- Poin 4 dan 5 · Angka dan grafik berasal dari pengujian dua model di Colab. -->
 <section id="evaluation" class="panel prose" hidden><h2>Perbandingan pada 1.154 gambar uji</h2>
 <p>F1 makro memberi bobot yang sama kepada setiap kelas. MobileNetV2 dipilih berdasarkan F1 makro validasi sebelum hasil uji dihitung.</p>
 <div class="tablebox" id="metrics"></div>
@@ -83,6 +91,7 @@ footer{border-top:1px solid #dce2d8;margin-top:30px;padding-top:17px;flex-wrap:w
 <p class="note">Matriks di bawah menampilkan kelas aktual pada baris dan prediksi pada kolom. Klik grafik untuk memperbesar.</p>
 <a href="artifacts/evaluasi.png" target="_blank" rel="noopener"><img class="plot" src="artifacts/evaluasi.png" loading="lazy" alt="Akurasi latih, validasi, F1 makro dan matriks kebingungan kedua model"></a>
 <p>Pengujian ini memakai satu sumber foto. Hasil pada kamera baru dan pencahayaan berbeda masih perlu diuji.</p></section>
+<!-- Poin 1 dan 2 · Tampilkan sumber, jumlah per kelas, dan pembagian gambar setelah deduplikasi. -->
 <section id="data" class="panel prose" hidden><h2>Dari 11.531 file menjadi 11.487 foto unik</h2>
 <p>Foto berasal dari <a href="https://www.kaggle.com/datasets/junkal/flowerdatasets" target="_blank" rel="noopener">Flower Datasets di Kaggle</a>. Sebanyak 44 salinan identik disisihkan berdasarkan SHA-256. Prioritas penyimpanan adalah uji, validasi, lalu latih.</p><div class="tablebox" id="counts"></div>
 <p><b>CNN</b> mempelajari pola dari awal dengan empat blok konvolusi. <b>MobileNetV2</b> menggunakan fitur pralatih ImageNet dan menyesuaikan blok akhir serta kepala klasifikasinya.</p>
@@ -91,42 +100,54 @@ footer{border-top:1px solid #dce2d8;margin-top:30px;padding-top:17px;flex-wrap:w
 </main>
 <script>
 'use strict';
+// Fungsi singkat untuk menemukan elemen HTML melalui id, misalnya $('photo') untuk pratinjau.
 const $=id=>document.getElementById(id);
+// Pertahankan urutan label dari notebook. Skor pada indeks 0 berarti daisy, indeks 1 berarti dandelion.
 const flowers=['Daisy','Dandelion','Lili','Anggrek','Mawar','Bunga matahari','Tulip'];
 const models=['CNN','MobileNetV2'];
 const pct=n=>(100*n).toFixed(2).replace('.',',')+'%';
+// Bentuk kelopak dengan memutar elips pada sudut yang merata. Ukuran logo dan bunga utama berbeda.
 const make=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 for(const [id,num,r,w,h] of [['logo',10,14,4,10],['ivory',17,78,21,61],['peach',14,77,24,59]]){
   $(id).innerHTML=make(num,i=>`<ellipse cy="-${r}" rx="${w}" ry="${h}" transform="rotate(${360*i/num})"/>`);
 }
 $('pollen').innerHTML=make(34,i=>`<circle cx="${Math.cos(i*2.4)*4.7*Math.sqrt(i)}" cy="${Math.sin(i*2.4)*4.7*Math.sqrt(i)}" r="1.8"/>`);
 $('classes').innerHTML=flowers.map(n=>'<span class="badge">'+n+'</span>').join(' ');
+// Gunakan pembuat tabel yang sama untuk skor prediksi, metrik uji, dan jumlah data.
 function table(head,rows){
   return '<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
+// Poin 4 · Baca hasil eksperimen yang tersimpan tanpa menjalankan pelatihan di browser.
 const metadata=fetch('artifacts/metrics.json').then(r=>r.json()).then(info=>{
+  // Cek ukuran masukan dan urutan kelas agar tabel mengacu pada konfigurasi pelatihan yang sesuai.
   if(info.side!==160||info.labels.join()!=='daisy,dandelion,lily,orchid,rose,sunflower,tulip') throw Error();
   $('metrics').innerHTML=table(['Model','Epoch terbaik','Akurasi uji','F1 makro','Salah'],models.map(n=>{
     const m=info.models[n];
+    // Kurangi total tiap baris dengan nilai diagonalnya, lalu jumlahkan semua prediksi yang salah.
     return [n,+m.best.epoch,pct(m.test.acc),pct(m.test.f1),m.matrix.reduce((s,row,i)=>s+row.reduce((a,b)=>a+b,0)-row[i],0)];
   }));
+  // Poin 2 · Satu baris untuk setiap jenis bunga dan satu kolom untuk tiap bagian data.
   const sets=['train','val','test'];
   const rows=flowers.map((f,i)=>[f,...sets.map(k=>+info.counts[k][i])]);
   rows.push(['Total',...sets.map(k=>info.counts[k].reduce((a,b)=>a+b,0))]);
   $('counts').innerHTML=table(['Jenis','Latih','Validasi','Uji'],rows);
   return info;
 }).catch(()=>{ $('metrics').textContent=$('counts').textContent='Metrik gagal dimuat. Muat ulang halaman.'; });
+// Saat tab diklik, tampilkan bagian yang dipilih dan tandai tombol aktif untuk pembaca layar.
 for(const button of document.querySelectorAll('[data-view]')) button.onclick=()=>{
   for(const b of document.querySelectorAll('[data-view]')){
     b.setAttribute('aria-pressed',String(b===button));
     $(b.dataset.view).hidden=b!==button;
   }
 };
+// MobileNetV2 dipilih dari hasil validasi. outputs menyimpan skor dan engines menyimpan sesi model.
 let primary='MobileNetV2', outputs=null, serial=0, url=null, engines=null;
+// Poin 6 · Ubah hasil kedua model menjadi nama bunga dan skor yang mudah dibandingkan.
 function display(){
   if(!outputs)return;
   const other=primary==='CNN'?'MobileNetV2':'CNN';
+  // Urutkan indeks kelas agar setiap skor tetap terhubung ke nama bunga yang benar.
   const order=n=>flowers.map((_,i)=>i).sort((a,b)=>outputs[n][b]-outputs[n][a]);
   const best=order(primary)[0],alt=order(other)[0];
   $('flower').textContent=flowers[best];
@@ -140,13 +161,16 @@ function display(){
   $('idle').hidden=true;
   $('result').hidden=false;
 }
+// Pergantian model hanya mengganti urutan tampilan. Foto yang sama tidak perlu dianalisis ulang.
 for(const button of document.querySelectorAll('[data-model]')) button.onclick=()=>{
   primary=button.dataset.model;
   for(const b of document.querySelectorAll('[data-model]')) b.setAttribute('aria-pressed',String(b===button));
   display();
 };
+// ONNX Runtime Web menjalankan model di perangkat pengguna melalui WebAssembly.
 const cdn='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 async function load(){
+  // Unduh pustaka saat pengguna pertama kali memilih foto. Hash integrity memeriksa berkas pustaka.
   if(!window.ort)await new Promise((resolve,reject)=>{
     const s=document.createElement('script');
     s.src=cdn+'ort.wasm.min.js';
@@ -155,10 +179,12 @@ async function load(){
   });
   ort.env.wasm.numThreads=1;
   ort.env.wasm.wasmPaths=cdn;
+  // Tiap berkas ONNX berisi arsitektur dan bobot yang diekspor dari notebook bagian 5.
   const sessions={};
   for(const n of models)sessions[n]=await ort.InferenceSession.create('artifacts/'+n+'.onnx',{executionProviders:['wasm']});
   return sessions;
 }
+// Bersihkan pratinjau dan lepaskan URL lokal. Nomor serial baru membatalkan tampilan hasil foto lama.
 function reset(){
   serial++;outputs=null;
   $('result').hidden=$('reset').hidden=$('photo').hidden=true;
@@ -170,24 +196,30 @@ function reset(){
   $('drop').classList.remove('ready');
 }
 function error(text){$('msg').textContent=text;$('msg').className='err'}
+// Poin 3 · Jalur utama dari pemilihan foto sampai dua prediksi selesai.
 async function classify(file){
   if(!file)return;
   reset();
   const id=serial;
+  // Tolak format yang tidak didukung atau file lebih besar dari 10 MB.
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10485760)return error('Pilih JPG, PNG, atau WebP hingga 10 MB.');
+  // Buat URL sementara untuk membaca foto di browser. Tidak ada pengiriman foto ke GitHub.
   url=URL.createObjectURL(file);
   const photo=$('photo');
   photo.src=url;
   try{await photo.decode()}catch{if(id===serial)error('Berkas tidak terbaca. Pilih foto lain.');return}
+  // Jika pengguna mengganti atau menghapus foto selama proses berjalan, abaikan hasil yang sudah usang.
   if(id!==serial)return;
   if(photo.naturalWidth*photo.naturalHeight>24000000)return error('Gunakan foto maksimal 24 megapiksel.');
   photo.hidden=$('reset').hidden=false;
   $('drop').classList.add('ready');$('pick').textContent='Ganti foto';
   $('msg').textContent=engines?'Menganalisis foto…':'Menyiapkan kedua model…';
   try{
+    // Pakai kembali sesi kedua model. Jika gagal dimuat, izinkan percobaan berikutnya.
     if(!engines)engines=load().catch(e=>{engines=null;throw e});
     const sessions=await engines;
     if(id!==serial)return;
+    // Samakan ukuran foto dengan data pelatihan menggunakan kanvas yang tidak ditampilkan di halaman.
     const canvas=document.createElement('canvas');
     const side=160, size=side*side;
     canvas.width=canvas.height=side;
@@ -195,15 +227,19 @@ async function classify(file){
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(photo,0,0,side,side);
     const pixels=ctx.getImageData(0,0,side,side).data;
+    // Canvas menyimpan RGBA per piksel. Ambil RGB saja dan pisahkan menjadi tiga bidang warna.
     const input=new Float32Array(3*size);
     for(let i=0;i<size;i++)for(let c=0;c<3;c++)input[c*size+i]=pixels[4*i+c];
+    // Urutan dimensi ONNX adalah jumlah foto, kanal warna, tinggi, dan lebar. Normalisasi ada di model.
     const image=new ort.Tensor('float32',input,[1,3,side,side]);
     const prob={};
+    // Kirim masukan yang sama ke CNN dan MobileNetV2. Masing-masing memberi tujuh skor mentah.
     for(const model of models){
       const out=await sessions[model].run({image});
       if(id!==serial)return;
       const logits=Array.from(out.logits.data);
       if(logits.length!==7||!logits.every(Number.isFinite))throw Error('Output tidak valid');
+      // Softmax mengubah logit menjadi skor yang berjumlah 1. Pengurangan maksimum menjaga stabilitas numerik.
       const exp=logits.map(x=>Math.exp(x-Math.max(...logits)));
       const sum=exp.reduce((a,b)=>a+b,0);
       prob[model]=exp.map(n=>n/sum);
@@ -214,6 +250,7 @@ async function classify(file){
     if(id===serial)error('Model gagal dimuat. Periksa koneksi dan pilih foto lagi di browser yang mendukung WebAssembly.');
   }
 }
+// Tombol pemilih file dan aksi seret-lepas meneruskan gambar ke fungsi classify yang sama.
 $('file').onchange=e=>classify(e.target.files[0]);
 $('reset').onclick=reset;
 for(const type of ['dragover','dragleave','drop'])$('drop').addEventListener(type,e=>{

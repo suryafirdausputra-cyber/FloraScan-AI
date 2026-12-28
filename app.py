@@ -5,18 +5,23 @@ import streamlit as st
 from PIL import Image
 from flowers import ART, BASE, NAMES, load_model, metadata, open_image, predict
 
+# Poin 6 · Aplikasi lokal. Versi GitHub Pages memakai index.html dan model ONNX yang sama.
 st.set_page_config(page_title="FloraScan AI · Identifikasi bunga", page_icon="🌼", layout="wide")
+# Ambil label, ukuran foto, dan hasil eksperimen dari metrics.json yang dibuat di Colab.
 info = metadata()
 models = info["models"]
 labels = info["labels"]
+# Simpan model di cache agar Streamlit tidak membuka ulang file ONNX setiap kali pengguna memilih foto.
 get_model = st.cache_resource(show_spinner=False)(load_model)
 examples = BASE.parent / "archive" / "flowers" / "test"
 
 
+# Ubah skor desimal ke persen dengan tanda koma untuk tampilan bahasa Indonesia.
 def percent(x):
     return f"{x:.2%}".replace(".", ",")
 
 
+# Atur tampilan judul, panel hasil, dan tata letak layar kecil.
 def heading():
     st.markdown("""
     <style>
@@ -47,6 +52,7 @@ def heading():
     </style>
     <div class="mast"><span>✳ &nbsp;FloraScan AI</span><span class="tiny">Botani &nbsp; / &nbsp; Klasifikasi citra</span></div>
     """, unsafe_allow_html=True)
+    # Susun 16 elips mengelilingi pusat bunga untuk membuat ilustrasi tanpa file gambar tambahan.
     petals = "".join(f'<ellipse cx="0" cy="-59" rx="17" ry="51" transform="rotate({i*22.5})"/>'
                      for i in range(16))
     st.markdown(f"""
@@ -62,6 +68,7 @@ def heading():
     </svg></div>""", unsafe_allow_html=True)
 
 
+# Poin 3 dan 6 · Dari satu foto ke dua prediksi. Kiri untuk input, kanan untuk hasil.
 def classify():
     left, right = st.columns([1, 1], gap="large")
     with left:
@@ -69,6 +76,7 @@ def classify():
         upload = st.file_uploader("Unggah satu foto bunga", type=["jpg", "jpeg", "png", "webp"],
                                   label_visibility="collapsed")
         st.caption("JPG, PNG, atau WebP hingga 10 MB. Gunakan foto satu bunga dengan pencahayaan cukup.")
+        # Prioritaskan foto pengguna. Pilihan contoh hanya tersedia jika folder data uji ada di laptop.
         source = None
         if upload:
             source = upload.getvalue()
@@ -78,12 +86,14 @@ def classify():
             if paths:
                 source = paths[0].read_bytes()
         if source is not None:
+            # Jika isi file rusak atau resolusi terlalu besar, tampilkan pesan dan hentikan prediksi ini.
             try:
                 photo = open_image(source)
             except (OSError, ValueError, Image.DecompressionBombError):
                 st.error("Foto tidak dapat dibaca. Coba gambar lain dengan resolusi maksimal 24 megapiksel.")
                 return
             from io import BytesIO
+            # Kecilkan salinan untuk pratinjau. Kedua model tetap menerima foto asli melalui predict().
             thumb = photo.copy()
             thumb.thumbnail((950, 600))
             buffer = BytesIO()
@@ -94,6 +104,7 @@ def classify():
     with right:
         st.subheader("Hasil identifikasi")
         keys = list(models)
+        # Pilih model dengan F1 makro validasi tertinggi sebagai tampilan awal.
         name = st.radio("Model", keys, index=keys.index(info["recommended"]), horizontal=True,
                         label_visibility="collapsed")
         if source is None:
@@ -101,18 +112,22 @@ def classify():
             st.write("Jenis bunga yang dikenali")
             st.write(" · ".join(NAMES.values()))
             return
+        # Jalankan kedua model dengan foto yang sama agar perbandingannya setara.
         with st.spinner("Membaca foto…"):
             scores = {n: predict(get_model(n), photo, info["side"]) for n in models}
+        # Pasangkan setiap skor dengan nama kelas sesuai urutan pelatihan, kemudian urutkan dari terbesar.
         ranked = sorted(zip(labels, scores[name]), key=lambda kv: -kv[1])
         label, score = ranked[0]
         st.markdown(f'<div class="result">{NAMES[label]} &nbsp;<span class="value">{percent(score)}</span></div>',
                     unsafe_allow_html=True)
+        # Ambang 60% hanya memicu saran mengambil foto ulang. Prediksi tetap ditampilkan.
         if score < .6:
             st.warning("Skor teratas di bawah 60%. Coba foto bunga lebih dekat.")
         for flower, prob in ranked[:3]:
             st.markdown(f'<div class="row"><span>{NAMES[flower]}</span><b>{percent(prob)}</b></div>'
                         f'<div class="bar"><div class="{"best" if flower == label else ""}" style="width:{prob*100:.3f}%"></div></div>',
                         unsafe_allow_html=True)
+        # Gunakan skor tertinggi dari model yang tidak dipilih sebagai pembanding.
         other = next(k for k in models if k != name)
         alt = scores[other]
         st.write("")
@@ -123,13 +138,16 @@ def classify():
         st.caption("Skor menunjukkan pilihan relatif model. Foto objek lain tetap akan diberi salah satu dari tujuh label.")
 
 
+# Poin 4 dan 5 · Tampilkan hasil uji dari notebook. Foto yang baru dipilih tidak mengubah metrik ini.
 def results():
     st.subheader("Perbandingan pada 1.154 gambar uji")
     st.caption("Bobot terbaik setiap model dipilih berdasarkan F1 makro validasi. Data uji dipakai setelah pemilihan selesai.")
+    # Baris matriks = kelas asli. Elemen diagonal = jawaban benar. Sisanya adalah kesalahan.
     st.table(pd.DataFrame([{"Model": n, "Epoch terbaik": m["best"]["epoch"],
                             "Akurasi uji": percent(m["test"]["acc"]), "F1 makro uji": percent(m["test"]["f1"]),
                             "Salah klasifikasi": sum(sum(row)-row[i] for i,row in enumerate(m["matrix"]))}
                            for n,m in models.items()]).set_index("Model"))
+    # Kalikan selisih akurasi dengan 100 untuk mendapatkan selisih dalam poin persentase.
     first, second = sorted(models, key=lambda n: models[n]["test"]["acc"], reverse=True)
     gap = (models[first]["test"]["acc"] - models[second]["test"]["acc"]) * 100
     delta = f"{gap:.2f}".replace(".", ",")
@@ -137,6 +155,7 @@ def results():
                 f"Model pilihan berdasarkan F1 makro validasi adalah **{info['recommended']}**.")
     for name, model in models.items():
         rows = model["matrix"]
+        # Cari baris dengan jumlah kesalahan terbesar untuk menjelaskan kelemahan tiap model.
         i = max(range(len(rows)), key=lambda j: sum(rows[j]) - rows[j][j])
         wrong = sum(rows[i]) - rows[i][i]
         if wrong:
@@ -149,6 +168,7 @@ def results():
     st.caption("Sumber foto berasal dari satu dataset. Hasil ini belum mengukur kinerja pada foto dari sumber lain.")
 
 
+# Poin 1 dan 2 · Jelaskan asal data, jumlah gambar setelah deduplikasi, dan model yang dibandingkan.
 def dataset():
     st.subheader("Tujuh jenis bunga")
     st.markdown("Sumber gambar dari [Flower Datasets oleh junkal di Kaggle](https://www.kaggle.com/datasets/junkal/flowerdatasets). "
@@ -156,6 +176,7 @@ def dataset():
                 "Prioritas penyimpanan gambar adalah uji, validasi, lalu latih.")
     df = pd.DataFrame(info["counts"], index=[NAMES[k] for k in labels])
     df = df[["train","val","test"]].rename(columns={"train":"Latih","val":"Validasi","test":"Uji"})
+    # Jumlahkan tiap baris untuk total per jenis, lalu tiap kolom untuk total per bagian data.
     df["Total"] = df.sum(axis=1)
     df.loc["Total"] = df.sum()
     st.table(df)
@@ -163,6 +184,7 @@ def dataset():
                 "Blok akhir dan kepala klasifikasi dilatih untuk tujuh kelas. Keduanya menerima gambar RGB 160 × 160 piksel.")
 
 
+# Titik awal antarmuka. Setiap tab memanggil fungsi yang mengisi bagiannya sendiri.
 heading()
 scan, evaluation, about = st.tabs(["Identifikasi", "Evaluasi model", "Tentang data"])
 with scan:
