@@ -1,0 +1,6 @@
+* text=auto
+*.onnx binary
+*.png binary
+*.pt binary
+*.ipynb text eol=lf
+*.py text eol=lf

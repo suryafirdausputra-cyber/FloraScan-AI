@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.ipynb_checkpoints/
+*.zip
+*.log
+.pdm-python
+.pdm-build/
+__pypackages__/
+artifacts/check.png
+artifacts/check.json
